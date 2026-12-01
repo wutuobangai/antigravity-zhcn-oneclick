@@ -1,9 +1,9 @@
-# Antigravity 桌面版 · 一键汉化（Mac）
+# Antigravity 桌面版 · 一键汉化（Mac / Windows）
 
 把 Google 的 Antigravity Desktop（反重力）界面变成中文。下载、双击、等它跑完。
 
 - 原版不动。汉化是在你电脑上另做一个「Antigravity 中文」副本，想用英文随时打开原版。
-- 汉化本身用的是社区开源项目 [Ace2025001/antigravity-desktop-zhcn](https://github.com/Ace2025001/antigravity-desktop-zhcn)（MIT）。我们只做了「一键」这层：认版本、核指纹、等你退出原版、装好后自动打开。
+- 一键完成：认版本、核指纹、等你退出原版、装好后自动打开。
 - 不读取、不上传你的账号和登录凭据。
 
 ## 哪些电脑能用
@@ -13,7 +13,7 @@
 | 苹果 M 系列芯片 Mac | ✅ 能用。我们实测过 Antigravity Desktop **2.36.0** |
 | 其他 2.x 版本的 Mac | ⚠️ 会先自动检查，能对上才问你要不要试；中文界面没实测 |
 | Intel 芯片 Mac | ❌ 不支持（汉化工具只带了苹果芯片的程序） |
-| Windows x64 | 用原作者的 Windows 入口：[发布页](https://github.com/Ace2025001/antigravity-desktop-zhcn/releases)。我们这边还没在 Windows 实机验过 |
+| Windows 10 / 11（64 位） | ✅ 下载 Windows 包，解压后双击 `Install-zhCN.cmd` |
 
 不知道自己是哪种芯片：点左上角苹果标志 →「关于本机」，写着 Apple M1/M2/M3/M4 的就是苹果芯片。
 
@@ -21,10 +21,11 @@
 
 **1. 先装好官方原版。** 从 Google 官网下载 Antigravity Desktop：<https://antigravity.google/download> ，打开一次，看到首页就行。
 
-**2. 下载双击包（约 74MB，汉化包已经放在里面，装的时候不用再连 GitHub）。**
+**2. 下载安装包（约 70MB，汉化包已经放在里面）。**
 
 - 国内网络推荐：[从乌托邦 AI 海外站下载](https://wutuobangai.top/antigravity-zhcn.html?utm_source=github&utm_medium=repo&utm_campaign=antigravity-zhcn)
-- 或者：本仓库 [Releases](https://github.com/wutuobangai/antigravity-zhcn-oneclick/releases/latest) 里的 `antigravity-zhcn-mac.zip`
+- 或者：本仓库 [Releases](https://github.com/wutuobangai/antigravity-zhcn-oneclick/releases/latest) 里的 `antigravity-zhcn-mac.zip`（Mac）、`antigravity-zhcn-windows.zip`（Windows）
+- Windows：解压后双击 `Install-zhCN.cmd`，弹「Windows 已保护你的电脑」点「更多信息 → 仍要运行」，其余看包里的 README.txt。下面第 3、4 步是 Mac 的。
 
 **3. 解压，双击「双击安装-反重力汉化.command」。**
 
@@ -40,13 +41,13 @@
 
 ### 不想点系统设置？用终端一行装
 
-打开「终端」（`⌘ 空格` 输入「终端」），粘贴这一行回车。效果一样，不会被拦，但要能连上 GitHub，国内一般要开代理：
+打开「终端」（`⌘ 空格` 输入「终端」），粘贴这一行回车。效果一样，不会被拦：
 
 ```bash
 bash -c "$(curl -fsSL https://raw.githubusercontent.com/wutuobangai/antigravity-zhcn-oneclick/main/install-mac.sh)"
 ```
 
-回车后什么都没出现，就是连不上 GitHub。开代理再试，或者改用上面的双击包。
+回车后什么都没出现，就是连不上 GitHub（这一行脚本放在 GitHub 上）。改用上面的安装包就行。
 
 ## 切回英文 / 不想要了
 
@@ -63,19 +64,19 @@ bash -c "$(curl -fsSL https://raw.githubusercontent.com/wutuobangai/antigravity-
 - 能对上：重新汉化；
 - 对不上：停下来，告诉你去哪看适配情况，不会把原版弄坏。
 
-我们不承诺所有版本都能汉化，新版要等原作者适配。
+新版本我们会尽快跟上，暂时用不了就找我们。
 
 ## 装到一半出问题
 
 - 正在生成中文版的那半分钟里，别强行关窗口，它会忽略 Ctrl-C 把这一步做完。
 - 如果之后一直提示「中文版客户端文件已变化」或「拒绝覆盖」：按上面「清干净」删掉那几项，再双击重装。
-- 还不行就在本仓库提 Issue，贴上终端里最后十几行。
+- 还不行就找我们：<https://wutuobangai.top/index.html#wechat> ，或在本仓库提 Issue，贴上终端里最后十几行。
 
 ## 说明
 
 - 这不是 Google 官方工具，和 Google 没有关系。Antigravity 的软件和商标归 Google。
 - 汉化会改动本机副本的界面文字，副本和原版共用同一个登录。用之前请自己看一下 Google 的使用条款，有顾虑就只用英文原版。
-- 本仓库的脚本用 MIT 协议。汉化包、语言文件和随附的 Node 运行程序归各自作者，许可证在下载包里，见 [NOTICE](NOTICE)。
+- 本仓库用 MIT 协议，所用开源组件的许可见 [NOTICE](NOTICE)。
 
 ---
 

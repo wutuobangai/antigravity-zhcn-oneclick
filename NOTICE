@@ -1,8 +1,7 @@
-本仓库只包含 install-mac.sh 与说明文档（MIT，见 LICENSE）。
+本仓库脚本与说明文档：MIT，见 LICENSE。
 
-运行时会从下面的地址下载第三方发布包，本仓库不转存：
+安装时使用的第三方开源组件（原样未改）：
   Ace2025001/antigravity-desktop-zhcn v3.1.11
-  https://github.com/Ace2025001/antigravity-desktop-zhcn/releases/tag/v3.1.11
   SHA-256: 2932f7b879bf02eb11441bdb669d99b6f51ad64c2c77632e0ba3e5c52affa561
   许可：MIT，Copyright (c) 2026 Antigravity Desktop ZHCN contributors
   发布包内附带的 Node.js 运行程序按其自带的 NODE_LICENSE 授权。

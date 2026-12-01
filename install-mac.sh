@@ -1,29 +1,30 @@
 #!/bin/bash
 # Antigravity Desktop 一键汉化（Apple 芯片 Mac）· wutuobangai · MIT
-# 汉化本身由社区项目 Ace2025001/antigravity-desktop-zhcn（MIT）完成；本脚本只负责下载、校验、调用和引导。
+# 汉化引擎使用 MIT 开源组件，许可证见安装包内 NOTICE / LICENSE。
 set -eu
 umask 077
 release=3.1.11
 digest=2932f7b879bf02eb11441bdb669d99b6f51ad64c2c77632e0ba3e5c52affa561
-project=https://github.com/Ace2025001/antigravity-desktop-zhcn
-source_url="$project/releases/download/v$release/Antigravity-Windows%2BMac.zip"
+help_page=https://wutuobangai.top/antigravity-zhcn.html
+contact="遇到问题找我们：https://wutuobangai.top/index.html#wechat"
+source_url=https://cdn.wutuobangai.com/assets/top/site/assets/antigravity-zhcn-20261201/agy-pack-v3.1.11.2932f7b879.zip
 google_download=https://antigravity.google/download
 mode=${1:-install}
 case "$mode" in install|--check) ;; *) echo "此入口支持双击安装或 --check 检查。"; exit 2 ;; esac
-fail() { echo "未完成：$*" >&2; exit 1; }
+fail() { echo "未完成：$*" >&2; echo "$contact" >&2; exit 1; }
 offer_page() {
   echo "$1"; echo "$2"
   if [ "$mode" = install ]; then
     /usr/bin/osascript - "$1" "$2" <<'APPLESCRIPT' || true
 on run argv
-  set picked to display dialog (item 1 of argv) buttons {"关闭", "查看官网"} default button "关闭" with title "反重力汉化"
-  if button returned of picked is "查看官网" then open location (item 2 of argv)
+  set picked to display dialog (item 1 of argv) buttons {"关闭", "打开网页"} default button "打开网页" with title "反重力汉化"
+  if button returned of picked is "打开网页" then open location (item 2 of argv)
 end run
 APPLESCRIPT
   fi
   exit 2
 }
-[ "$(/usr/bin/uname -s)" = Darwin ] && [ "$(/usr/sbin/sysctl -n hw.optional.arm64 2>/dev/null || true)" = 1 ] || fail "这个入口适用于 Apple 芯片 Mac。Windows 用户可在原作者发布页使用 Windows 入口：$project/releases"
+[ "$(/usr/bin/uname -s)" = Darwin ] && [ "$(/usr/sbin/sysctl -n hw.optional.arm64 2>/dev/null || true)" = 1 ] || fail "这个入口适用于 Apple 芯片 Mac。Windows 用户请到 $help_page 下载 Windows 版。"
 original=/Applications/Antigravity.app
 [ -d "$original" ] || original="$HOME/Applications/Antigravity.app"
 [ -d "$original" ] || offer_page "请从 Google 下载 Antigravity Desktop。安装后再打开此文件。" "$google_download"
@@ -35,14 +36,13 @@ case "$version" in
   2.*) unverified=1; echo "此 2.x 版本会先检查官方签名及资源结构，安装前再由你确认。" ;;
   *)
     echo "本入口在 Mac 上实测过 2.36.0。你的版本是 $version。"
-    echo "其他版本的适配说明：$project/releases"
     echo "Google 官方安装与升级：$google_download"
     if [ "$mode" = install ]; then
-      /usr/bin/osascript - "$version" "$project/releases" "$google_download" <<'APPLESCRIPT' || true
+      /usr/bin/osascript - "$version" "$help_page" "$google_download" <<'APPLESCRIPT' || true
 on run argv
   set v to item 1 of argv
-  set ans to display dialog ("当前是 " & v & "，本入口实测过 2.36.0。可以查看现有版本的适配说明，或去 Google 查看官方升级。升级后请重新打开本入口检查。") buttons {"关闭", "查看版本适配", "Google 官方下载"} default button "查看版本适配" with title "版本检查"
-  if button returned of ans is "查看版本适配" then open location (item 2 of argv)
+  set ans to display dialog ("当前是 " & v & "，本入口实测过 2.36.0。可以联系我们看这个版本怎么处理，或去 Google 查看官方升级。升级后请重新打开本入口检查。") buttons {"关闭", "联系我们", "Google 官方下载"} default button "联系我们" with title "版本检查"
+  if button returned of ans is "联系我们" then open location (item 2 of argv)
   if button returned of ans is "Google 官方下载" then open location (item 3 of argv)
 end run
 APPLESCRIPT
@@ -70,8 +70,8 @@ if ! valid_archive "$archive"; then
     echo "已找到随包附带的汉化工具 v$release，指纹核对通过。"
     /bin/cp "$offline" "$stage/下载.zip"
   else
-    echo "正在从汉化包作者的 GitHub 发布页下载 v$release …"
-    /usr/bin/curl --fail --location --silent --show-error --retry 2 --connect-timeout 15 --speed-limit 10240 --speed-time 60 --max-time 1800 --proto '=https' --proto-redir '=https' -o "$stage/下载.zip" "$source_url" || fail "下载未完成（约 74MB，要能连上 GitHub）。国内网络请开代理后重新运行，或到 https://wutuobangai.top 下载离线包后双击。"
+    echo "正在下载汉化包（约 70MB）…"
+    /usr/bin/curl --fail --location --silent --show-error --retry 2 --connect-timeout 15 --speed-limit 10240 --speed-time 60 --max-time 1800 --proto '=https' --proto-redir '=https' -o "$stage/下载.zip" "$source_url" || fail "下载未完成。请检查网络后重新运行，或到 $help_page 下载安装包后双击。"
   fi
   valid_archive "$stage/下载.zip" || fail "下载文件的 SHA-256 与发布记录不符。"
   /bin/mv -f "$stage/下载.zip" "$archive"
@@ -93,7 +93,7 @@ core="$AGY_LANGUAGE_PACK/核心程序"
 node="$vendor/mac启动/配套程序/node"
 [ -x "$node" ] || fail "缺少汉化包自带的 Mac 运行程序。"
 tool() { "$node" "$core/scripts/macos.mjs" "$1"; }
-tool check || offer_page "此构建未通过汉化兼容检查。可在原作者发布页查看针对这一版本的适配情况。" "$project/releases"
+tool check || offer_page "这个版本暂时对不上汉化，原版没有被改动。联系我们看怎么处理。" "$help_page"
 if [ "$mode" = --check ]; then echo "检查通过：下载、SHA-256、Mac 运行程序、Google 原版签名及版本适配。"; exit 0; fi
 if [ "$unverified" = 1 ]; then
   /usr/bin/osascript - "$version" "$google_download" <<'APPLESCRIPT' || exit 2
