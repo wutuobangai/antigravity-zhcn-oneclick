@@ -3,12 +3,35 @@
 # 汉化引擎使用 MIT 开源组件，许可证见安装包内 NOTICE / LICENSE。
 set -eu
 umask 077
-release=3.1.11
-digest=2932f7b879bf02eb11441bdb669d99b6f51ad64c2c77632e0ba3e5c52affa561
+# 这个文件自带的汉化包版本。运行时还会向我们网站问一次有没有更新的，问不到就用这里写的。
+release=3.1.14
+digest=af346c41c51c8cbf68ad9e1aa7131e9f65d76b2ee5d7652b817c36443d5f0e4e
 help_page=https://wutuobangai.top/antigravity-zhcn.html
 contact="遇到问题找我们：https://wutuobangai.top/index.html#wechat"
-source_url=https://cdn.wutuobangai.com/assets/top/site/assets/antigravity-zhcn-20261201/agy-pack-v3.1.11.2932f7b879.zip
+source_url=https://cdn.wutuobangai.com/assets/top/site/assets/antigravity-zhcn-20261211/agy-pack-v3.1.14.af346c41c5.zip
+latest_url=https://wutuobangai.top/antigravity-zhcn/latest.txt
 google_download=https://antigravity.google/download
+# $1 比 $2 新就返回 0（只比 x.y.z 三段数字）
+newer() {
+  local IFS=. i
+  local -a a b
+  a=($1); b=($2)
+  for i in 0 1 2; do
+    [ "${a[i]:-0}" -gt "${b[i]:-0}" ] && return 0
+    [ "${a[i]:-0}" -lt "${b[i]:-0}" ] && return 1
+  done
+  return 1
+}
+# Google 更新后我们会换上新的汉化包；每一项都按固定格式核过才用，地址只认我们自己 CDN 上放汉化包的位置。
+pinned_release=$release; pinned_digest=$digest; pinned_url=$source_url
+echo "正在看有没有更新的汉化包 …"
+latest=$(/usr/bin/curl --fail --silent --location --connect-timeout 6 --max-time 10 --proto '=https' --proto-redir '=https' "$latest_url?t=$(/bin/date +%s)" 2>/dev/null | /usr/bin/head -c 2000 | LC_ALL=C /usr/bin/tr -d '\r' | LC_ALL=C /usr/bin/sed 's/[[:space:]]*$//' || true)
+l_version=$(printf '%s\n' "$latest" | LC_ALL=C /usr/bin/sed -n 's/^version=\([0-9]\{1,5\}\.[0-9]\{1,5\}\.[0-9]\{1,5\}\)$/\1/p' | /usr/bin/head -n 1)
+l_digest=$(printf '%s\n' "$latest" | LC_ALL=C /usr/bin/sed -n 's/^sha256=\([0-9a-f]\{64\}\)$/\1/p' | /usr/bin/head -n 1)
+l_url=$(printf '%s\n' "$latest" | LC_ALL=C /usr/bin/sed -n 's#^url=\(https://cdn\.wutuobangai\.com/assets/top/site/assets/antigravity-zhcn-[0-9]\{8\}/agy-pack-v[0-9]\{1,5\}\.[0-9]\{1,5\}\.[0-9]\{1,5\}\.[0-9a-f]\{10\}\.zip\)$#\1#p' | /usr/bin/head -n 1)
+if [ -n "$l_version" ] && [ -n "$l_digest" ] && [ -n "$l_url" ] && newer "$l_version" "$release"; then
+  release=$l_version; digest=$l_digest; source_url=$l_url
+fi
 mode=${1:-install}
 case "$mode" in install|--check) ;; *) echo "此入口支持双击安装或 --check 检查。"; exit 2 ;; esac
 fail() { echo "未完成：$*" >&2; echo "$contact" >&2; exit 1; }
@@ -32,10 +55,9 @@ version=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$origi
 echo "检测到 Antigravity Desktop $version · Apple 芯片 Mac"
 unverified=0
 case "$version" in
-  2.36.0) ;;
-  2.*) unverified=1; echo "此 2.x 版本会先检查官方签名及资源结构，安装前再由你确认。" ;;
+  2.*) ;;
   *)
-    echo "本入口在 Mac 上实测过 2.36.0。你的版本是 $version。"
+    echo "本入口在 Mac 上实测过 2.36.0。你的版本是 ${version}。"
     echo "Google 官方安装与升级：$google_download"
     if [ "$mode" = install ]; then
       /usr/bin/osascript - "$version" "$help_page" "$google_download" <<'APPLESCRIPT' || true
@@ -59,22 +81,35 @@ cleanup() { if [ -n "$stage" ] && [ -d "$stage" ]; then /bin/rm -rf "$stage"; fi
 trap cleanup EXIT
 trap 'exit 130' INT TERM HUP
 stage=$(/usr/bin/mktemp -d "$store/.下载.XXXXXXXX")
-archive="$store/Antigravity-Windows+Mac-$release.zip"
 package_dir=$(cd "$(dirname "$0")" && /bin/pwd -P)
 offline="$package_dir/Antigravity-Windows+Mac.zip"
 valid_archive() {
   [ -f "$1" ] && [ "$(/usr/bin/shasum -a 256 "$1" | /usr/bin/cut -d' ' -f1)" = "$digest" ]
 }
-if ! valid_archive "$archive"; then
+# 按当前的 release／digest／source_url 取得并核对汉化包，成了返回 0
+fetch_archive() {
+  archive="$store/Antigravity-Windows+Mac-$release.zip"
+  if valid_archive "$archive"; then return 0; fi
   if valid_archive "$offline"; then
-    echo "已找到随包附带的汉化工具 v$release，指纹核对通过。"
-    /bin/cp "$offline" "$stage/下载.zip"
+    echo "已找到随包附带的汉化工具 v${release}，指纹核对通过。"
+    /bin/cp "$offline" "$stage/下载.zip" || return 1
   else
-    echo "正在下载汉化包（约 70MB）…"
-    /usr/bin/curl --fail --location --silent --show-error --retry 2 --connect-timeout 15 --speed-limit 10240 --speed-time 60 --max-time 1800 --proto '=https' --proto-redir '=https' -o "$stage/下载.zip" "$source_url" || fail "下载未完成。请检查网络后重新运行，或到 $help_page 下载安装包后双击。"
+    echo "正在下载汉化包 v${release}（约 70MB）…"
+    /usr/bin/curl --fail --location --silent --show-error --retry 2 --connect-timeout 15 --speed-limit 10240 --speed-time 60 --max-time 1800 --proto '=https' --proto-redir '=https' -o "$stage/下载.zip" "$source_url" || return 1
   fi
-  valid_archive "$stage/下载.zip" || fail "下载文件的 SHA-256 与发布记录不符。"
+  valid_archive "$stage/下载.zip" || return 1
   /bin/mv -f "$stage/下载.zip" "$archive"
+}
+if ! fetch_archive; then
+  # 新版这次没取到（网络或文件不对），退回这个文件自带的那一版
+  if [ "$release" != "$pinned_release" ]; then
+    echo "新版汉化包 v${release} 这次没取到，先用自带的 v${pinned_release} 继续。"
+    release=$pinned_release; digest=$pinned_digest; source_url=$pinned_url
+    /bin/rm -f "$stage/下载.zip"
+    fetch_archive || fail "汉化包没取到或不完整。请检查网络后重新运行，或到 $help_page 下载安装包后双击。"
+  else
+    fail "汉化包没取到或不完整。请检查网络后重新运行，或到 $help_page 下载安装包后双击。"
+  fi
 fi
 vendor="$store/v$release"
 running() { /bin/ps -ax -o comm= | /usr/bin/grep -Fxq "$1/Contents/MacOS/Antigravity"; }
@@ -92,9 +127,16 @@ export AGY_LANGUAGE_PACK="$vendor/语言包"
 core="$AGY_LANGUAGE_PACK/核心程序"
 node="$vendor/mac启动/配套程序/node"
 [ -x "$node" ] || fail "缺少汉化包自带的 Mac 运行程序。"
+# 汉化包自己写着适配到哪个版本；比它还新的才算「没验证过」，安装前先问一句
+pack_max=$(LC_ALL=C /usr/bin/sed -n 's/^ *"maxSupportedClientVersion": *"\([0-9]\{1,5\}\.[0-9]\{1,5\}\.[0-9]\{1,5\}\)".*$/\1/p' "$core/package.json" 2>/dev/null | /usr/bin/head -n 1)
+if [ -z "$pack_max" ] || newer "$version" "$pack_max"; then unverified=1; fi
 tool() { "$node" "$core/scripts/macos.mjs" "$1"; }
 tool check || offer_page "这个版本暂时对不上汉化，原版没有被改动。联系我们看怎么处理。" "$help_page"
-if [ "$mode" = --check ]; then echo "检查通过：下载、SHA-256、Mac 运行程序、Google 原版签名及版本适配。"; exit 0; fi
+if [ "$mode" = --check ]; then
+  echo "检查通过：下载、SHA-256、Mac 运行程序、Google 原版签名及版本适配。汉化包 v${release}，适配到 ${pack_max:-未知}。"
+  if [ "$unverified" = 1 ]; then echo "提示：你的 ${version} 比汉化包适配的版本新，安装前会先问你要不要试。"; fi
+  exit 0
+fi
 if [ "$unverified" = 1 ]; then
   /usr/bin/osascript - "$version" "$google_download" <<'APPLESCRIPT' || exit 2
 on run argv

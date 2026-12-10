@@ -1,9 +1,10 @@
 本仓库脚本与说明文档：MIT，见 LICENSE。
 
 安装时使用的第三方开源组件（原样未改）：
-  Ace2025001/antigravity-desktop-zhcn v3.1.11
-  SHA-256: 2932f7b879bf02eb11441bdb669d99b6f51ad64c2c77632e0ba3e5c52affa561
+  Ace2025001/antigravity-desktop-zhcn v3.1.14
+  SHA-256: af346c41c51c8cbf68ad9e1aa7131e9f65d76b2ee5d7652b817c36443d5f0e4e
   许可：MIT，Copyright (c) 2026 Antigravity Desktop ZHCN contributors
   发布包内附带的 Node.js 运行程序按其自带的 NODE_LICENSE 授权。
+  Google 更新客户端后，安装脚本会按 wutuobangai.top 公布的版本取用同一组件的更新版，同样原样未改并核对 SHA-256。
 
 Antigravity 是 Google LLC 的产品和商标。本项目与 Google 无关联，也未获 Google 认可。

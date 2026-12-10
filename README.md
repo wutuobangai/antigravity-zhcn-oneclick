@@ -2,7 +2,8 @@
 
 把 Google 的 Antigravity Desktop（反重力）界面变成中文。下载、双击、等它跑完。
 
-- 原版不动。汉化是在你电脑上另做一个「Antigravity 中文」副本，想用英文随时打开原版。
+- Mac 原版不动：汉化是在你电脑上另做一个「Antigravity 中文」副本，想用英文随时打开原版。Windows 是直接汉化本机的 Antigravity，随时能在「汉化中心」切回英文或卸载。
+- Google 更新后不用重新下载：把安装文件再双击一次，它会自动换成最新的汉化包。
 - 一键完成：认版本、核指纹、等你退出原版、装好后自动打开。
 - 不读取、不上传你的账号和登录凭据。
 
@@ -10,10 +11,10 @@
 
 | 电脑 | 情况 |
 |---|---|
-| 苹果 M 系列芯片 Mac | ✅ 能用。我们实测过 Antigravity Desktop **2.36.0** |
+| 苹果 M 系列芯片 Mac | ✅ 能用。汉化包适配到 Antigravity Desktop **2.39.0**，我们整机实测过 2.36.0 |
 | 其他 2.x 版本的 Mac | ⚠️ 会先自动检查，能对上才问你要不要试；中文界面没实测 |
 | Intel 芯片 Mac | ❌ 不支持（汉化工具只带了苹果芯片的程序） |
-| Windows 10 / 11（64 位） | ✅ 下载 Windows 包，解压后双击 `Install-zhCN.cmd` |
+| Windows 10 / 11（64 位） | ✅ 下载 Windows 包，双击里面的「双击安装-反重力汉化.cmd」（解不解压都能用） |
 
 不知道自己是哪种芯片：点左上角苹果标志 →「关于本机」，写着 Apple M1/M2/M3/M4 的就是苹果芯片。
 
@@ -21,11 +22,11 @@
 
 **1. 先装好官方原版。** 从 Google 官网下载 Antigravity Desktop：<https://antigravity.google/download> ，打开一次，看到首页就行。
 
-**2. 下载安装包（约 70MB，汉化包已经放在里面）。**
+**2. 下载安装包。** Mac 包约 70MB，汉化包已经放在里面；Windows 包不到 1MB，汉化包（约 70MB）运行时自动下载。
 
 - 国内网络推荐：[从乌托邦 AI 海外站下载](https://wutuobangai.top/antigravity-zhcn.html?utm_source=github&utm_medium=repo&utm_campaign=antigravity-zhcn)
 - 或者：本仓库 [Releases](https://github.com/wutuobangai/antigravity-zhcn-oneclick/releases/latest) 里的 `antigravity-zhcn-mac.zip`（Mac）、`antigravity-zhcn-windows.zip`（Windows）
-- Windows：解压后双击 `Install-zhCN.cmd`，弹「Windows 已保护你的电脑」点「更多信息 → 仍要运行」，其余看包里的 README.txt。下面第 3、4 步是 Mac 的。
+- Windows：双击包里的「双击安装-反重力汉化.cmd」，弹「Windows 已保护你的电脑」点「更多信息 → 仍要运行」，安全软件拦就点「允许」，然后等它跑完。其余看包里的「先看我-使用说明.txt」。下面第 3、4 步是 Mac 的。
 
 **3. 解压，双击「双击安装-反重力汉化.command」。**
 
@@ -51,15 +52,15 @@ bash -c "$(curl -fsSL https://raw.githubusercontent.com/wutuobangai/antigravity-
 
 ## 切回英文 / 不想要了
 
-- 切回英文：退出中文版，打开「应用程序」里原来的 **Antigravity** 就行，原版一直没动过。
-- 删掉中文版：把 `~/Applications/Antigravity 中文.app` 拖进废纸篓。想清干净，再删这几个：
+- 切回英文：Mac 退出中文版，打开「应用程序」里原来的 **Antigravity** 就行，原版一直没动过；Windows 在 Antigravity 左上角菜单 →「汉化中心」里切换，或双击安装完成时窗口里写的「卸载汉化」文件。
+- Mac 删掉中文版：把 `~/Applications/Antigravity 中文.app` 拖进废纸篓。想清干净，再删这几个：
   - `~/Library/Application Support/AntigravityZhcnMac`
   - `~/Library/Application Support/反重力汉化`
   - `~/Library/Application Support/Antigravity/` 里以 `agy_zhcn_` 开头的文件
 
 ## Google 更新了怎么办
 
-先按 `⌘Q` 退出中文版，再双击一次。
+把安装文件再双击一次（Mac 先按 `⌘Q` 退出中文版）。它会自动换成最新的汉化包，不用重新下载安装包。
 
 - 能对上：重新汉化；
 - 对不上：停下来，告诉你去哪看适配情况，不会把原版弄坏。
